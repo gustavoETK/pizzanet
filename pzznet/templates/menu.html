@@ -1,0 +1,52 @@
+
+<!doctype html>
+<html lang="pt-BR">
+    <head><meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menu - Pizzanet</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<header class="header">
+    <div class="brand"><div class="logo">PN</div>Pizzanet</div>
+    <nav class="nav"><a href="/">Home</a>
+        <a href="/compra">Delivery</a><a href="/login">Login</a></nav></header>
+<div class="container"><h2>Menu</h2>
+    <div style="display:flex;gap:12px">
+        <button class="btn" onclick="showCategory('pizzas')">Pizzas</button>
+        <button class="btn secondary" onclick="showCategory('bebidas')">Bebidas</button>
+        <button class="btn" onclick="showCategory('doces')">Doces</button></div>
+        <div id="menu-area" class="menu-grid">
+        </div><div id="best-sellers"></div>
+    </div>
+<script src="/static/js/main.js"></script>
+<script>
+// same categories as earlier (omitted for brevity) - keep minimal demo items
+const pizzas=[
+    {id:'p_cat',name:'Frango Catupiry',img:'/static/images/pzz_frango-catupiry.jpeg',desc:'Frango e catupiry',prices:{p:21.49,m:29.99,g:37.79}},
+    {id:'p_cal',name:'Calabresa',img:'/static/images/pzz_calabresa.jpeg',desc:'Calabresa e cebola',prices:{p:21.49,m:29.99,g:37.79}},
+    {id:'p_pres',name:'Presunto',img:'/static/images/pzz_presunto.jpeg',desc:'Presunto e queijo',prices:{p:21.49,m:29.99,g:37.79}}
+];
+const bebidas=[{id:'b_coca',name:'Coca',img:'/static/images/coca.jpg',price:7.79,desc:'Coca-Cola'},
+{id:'b_mon',name:'Monster',img:'/static/images/monster.png',price:8.99,desc:'Monster'}];
+const doces=[{id:'d_nut',name:'Nutella',img:'/static/images/pzz_nutella.png',price:32.89,desc:'Nutella'}
+
+];
+function showCategory(cat){ const area=document.getElementById('menu-area'); area.innerHTML=''; 
+let list=[]; if(cat==='pizzas') 
+list=pizzas; if(cat==='bebidas') 
+list=bebidas; if(cat==='doces') 
+list=doces; list.forEach(i=>{ const div=document.createElement('div'); 
+div.className='card'; div.innerHTML=`<img src="${i.img}"><h3>${i.name}</h3><p>${i.desc||''}</p>`; 
+if(cat==='pizzas'){ const sel=document.createElement('div'); 
+sel.innerHTML=`<label>Tamanho:</label><select id="size_${i.id}" class="input"><option value="p">Pequena</option><option value="m">Média</option><option value="g">Grande</option></select>`; 
+div.appendChild(sel); const btn=document.createElement('button'); 
+btn.className='btn'; btn.innerText='Adicionar'; 
+btn.onclick=()=>{ const size=document.getElementById('size_'+i.id).value; const price=i.prices[size]; 
+addToCart({type:'pizza',id:i.id,name:i.name,size:size,price:price}); }; div.appendChild(btn);} 
+else { const btn=document.createElement('button'); btn.className='btn'; btn.innerText='Adicionar'; 
+btn.onclick=()=> addToCart({type:cat,id:i.id,name:i.name,price:i.price}); 
+div.appendChild(btn);} area.appendChild(div); }); document.getElementById('best-sellers').innerHTML = '<div class="card"><strong>Mais vendidos: Frango Catupiry, Calabresa, Presunto</strong></div>'; }
+</script>
+</body>
+</html>

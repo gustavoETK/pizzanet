@@ -1,0 +1,66 @@
+
+<!doctype html>
+<html lang="pt-BR">
+    <head><meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compra - Pizzanet</title>
+<link rel="stylesheet" href="/static/css/style.css"></head>
+<body>
+<header class="header">
+    <div class="brand">
+        <div class="logo">PN</div>Pizzanet</div>
+        <nav class="nav"><a href="/">Home</a>
+            <a href="/menu">Menu</a><a href="/login">Login</a>
+        </nav>
+    </header>
+<div class="container">
+    <h2>Carrinho</h2>
+    <div id="cart-area"></div>
+</div>
+<script src="/static/js/main.js"></script>
+<script>
+function renderCart()
+{ const area=document.getElementById('cart-area'); 
+const cart=getCart(); if(cart.length===0)
+{ area.innerHTML='<div class="card">Carrinho vazio</div>'; return; } 
+let html='<div class="menu-grid">'; 
+    cart.forEach((it,idx)=>{ html+=`<div class="card"><h4>${it.name}${it.size?(' - '+it.size):''}</h4><p class="price">R$ ${parseFloat(it.price).toFixed(2)}</p><button class="btn" onclick="removeItem(${idx})">Remover</button></div>`; }); 
+    html+='</div>'; const subtotal=cart.reduce((s,i)=>s+parseFloat(i.price),0); 
+    html+=`<div class="card"><strong>Subtotal: R$ ${subtotal.toFixed(2)}</strong><p>Frete: R$ 2.50</p><p>Total: R$ ${(subtotal+2.5).toFixed(2)}</p></div>`; 
+    html+=`<div class="card"><h3>Finalizar</h3><label>CEP</label><input id="cep" class="input"><button class="btn" onclick="fillCEP()">Buscar CEP</button><label>Rua</label><input id="rua" class="input"><label>Cidade</label><input id="cidade" class="input"><label>Estado</label><input id="estado" class="input"><label>Pagamento</label><select id="pay" class="input"><option value="deb">Débito</option><option value="cred">Crédito</option></select><div style="margin-top:10px"><button class="btn" onclick="finalize()">Finalizar Compra</button></div></div>`; 
+    area.innerHTML=html; }
+function removeItem(i){ let c=getCart(); c.splice(i,1); setCart(c); renderCart(); }
+async function fillCEP(){ const cep=document.getElementById('cep').value; 
+const data=await lookupCEP(cep); if(data){ document.getElementById('rua').value=data.logradouro||''; 
+document.getElementById('cidade').value=data.localidade||''; 
+document.getElementById('estado').value=data.uf||''; } else alert('CEP não encontrado'); }
+async function finalize(){ const cart=getCart(); if(cart.length===0){ alert('Carrinho vazio'); return; } 
+const cep=document.getElementById('cep').value.trim(); if(!cep){ alert('Informe CEP'); return; } 
+const ru=document.getElementById('rua').value; const ci=document.getElementById('cidade').value; 
+const st=document.getElementById('estado').value; const pay=document.getElementById('pay').value; 
+const subtotal=cart.reduce((s,i)=>s+parseFloat(i.price),0); const frete=2.5; const total=subtotal+frete; 
+const res=await api('/api/order','POST',{items:cart,cep:cep,address:ru,city:ci,state:st,payment:pay,total:total}); 
+if(res.ok){ setCart([]); renderCart(); showFeedback(res.time_min); } 
+else { alert('Erro ao processar pedido'); } 
+}
+
+function showFeedback(time)
+{ const area=document.getElementById('cart-area'); 
+area.innerHTML=`<div class="card"><h3>Pedido finalizado</h3><p>Tempo estimado: 
+    ${time} minutos</p></div>`; const fb=document.createElement('div'); 
+    fb.className='feedback'; 
+    fb.innerHTML=`<div><strong>Feedback</strong></div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn" onclick="sendFB('ruim')">Ruim</button><button class="btn" onclick="sendFB('nao_gostei')">Não gostei</button><button class="btn" onclick="sendFB('gostei')">Gostei</button><button class="btn" onclick="sendFB('gostei_muito')">Gostei muito</button><button class="btn" onclick="sendFB('amei')">Amei</button></div><textarea id="fbtext" style="width:100%;height:80px;display:none;margin-top:8px"></textarea><div id="fbmsg"></div>`; 
+    document.body.appendChild(fb); 
+}
+async function sendFB(kind){ const txt=document.getElementById('fbtext')?
+document.getElementById('fbtext').value:''; if(kind==='ruim' || kind==='nao_gostei')
+{ if(!txt || txt.length<5)
+    { document.getElementById('fbtext').style.display='block'; 
+    alert('Diga o que pode ser melhorado'); return; } } 
+    const res=await api('/api/feedback','POST',{kind:kind,comment:txt}); if(res.ok)
+    { document.getElementById('fbmsg').innerText='Obrigado pelo feedback'; 
+    setTimeout(()=>{ const el=document.querySelector('.feedback'); if(el) 
+    el.remove(); },1500); } else alert('Erro ao enviar feedback'); 
+}
+renderCart();
+</script></body></html>

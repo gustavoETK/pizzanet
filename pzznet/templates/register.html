@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>Cadastro - Pizzanet</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/script.js" defer></script>
+</head>
+<body class="login">
+  <div class="login-container">
+    <div class="login-card animate">
+      <h2>📝 Criar sua conta</h2>
+      <input id="regNome" type="text" placeholder="Nome completo">
+      <input id="regEmail" type="email" placeholder="E-mail">
+      <input id="regCpf" type="text" placeholder="CPF">
+      <input id="regSenha" type="password" placeholder="Senha">
+      <input id="regSenha2" type="password" placeholder="Confirmar senha">
+      <div class="d-flex">
+        <button onclick="registerUser()">Confirmar Cadastro</button>
+        <button class="secondary" onclick="window.location.href='/login'">Voltar</button>
+      </div>
+      <div id="registerMessage" class="message"></div>
+    </div>
+  </div>
+</body>
+</html>
